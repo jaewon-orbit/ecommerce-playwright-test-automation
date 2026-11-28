@@ -38,6 +38,8 @@ These are candidates, not confirmed defects. They are confirmed or rejected in S
 
 Corrected on 2026-11-28: the sprint5 column of C-18 and C-20 was updated after the API control run on sprint5. C-18 first expected HTTP 422, but sprint5 also returns 409, so only the password hint in the message remains a candidate.
 
+Corrected on 2026-11-29: the first part of C-20 was not reproduced. In the automated run and in a manual API check on 2026-11-29, new accounts with one, three and five wrong passwords could still log in with the correct password (HTTP 200). What remains of C-20 is the missing lockout: no HTTP 423 after three failures.
+
 ## 3. Differences that may come from an older UI version
 
 These differ from sprint5, but the elements do not exist at all, so they look like a different UI version rather than a planted defect (assumption). The page title of this build is "Practice Software Testing - Toolshop - v5.0 with bugs".
