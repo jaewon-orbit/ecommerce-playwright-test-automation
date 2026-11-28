@@ -11,8 +11,8 @@ Severity criteria
 - Minor: secondary function error, inconvenient display
 - Trivial: typos, alignment and other small UI issues
 
-Evidence is text only (API responses, test output). Screenshots, videos and
-Playwright traces are not attached.
+Evidence can be API responses, test output, screenshots, a video or a
+Playwright trace.
 -->
 
 ## Summary
