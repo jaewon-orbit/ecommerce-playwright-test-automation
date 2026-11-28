@@ -1,5 +1,5 @@
 {
-  "name": "toolshop-qa-automation",
+  "name": "ecommerce-playwright-test-automation",
   "version": "0.1.0",
   "private": true,
   "description": "UI and API test automation for the Toolshop practice web shop",

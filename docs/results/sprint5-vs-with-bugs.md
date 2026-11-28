@@ -92,12 +92,12 @@ All of them were reproduced by hand on sprint5-with-bugs on 2026-11-29. The six 
 
 | Defect | Area | Summary | Proposed severity | Test | Issue |
 |---|---|---|---|---|---|
-| C-31 | API, invoices | Invoice list is returned without authentication and includes other customers' invoices | Critical | TC-061 | [#1](https://github.com/jaewon-orbit/toolshop-qa-automation/issues/1) |
-| C-12 | Cart | The 15% combination discount is not applied | Critical | TC-028, TC-029 | [#2](https://github.com/jaewon-orbit/toolshop-qa-automation/issues/2) |
-| C-07 | Cart | Items cannot be removed from the cart | Major | TC-027 | [#3](https://github.com/jaewon-orbit/toolshop-qa-automation/issues/3) |
-| C-20 | Login | No account lockout after repeated wrong passwords | Major | TC-059 | [#4](https://github.com/jaewon-orbit/toolshop-qa-automation/issues/4) |
-| C-01 | Product list | Price sort options are reversed | Major | TC-009 | [#5](https://github.com/jaewon-orbit/toolshop-qa-automation/issues/5) |
-| C-03 | Product detail | Plus and minus buttons do not change the quantity | Major | TC-016 | [#6](https://github.com/jaewon-orbit/toolshop-qa-automation/issues/6) |
+| C-31 | API, invoices | Invoice list is returned without authentication and includes other customers' invoices | Critical | TC-061 | [#1](https://github.com/jaewon-orbit/ecommerce-playwright-test-automation/issues/1) |
+| C-12 | Cart | The 15% combination discount is not applied | Critical | TC-028, TC-029 | [#2](https://github.com/jaewon-orbit/ecommerce-playwright-test-automation/issues/2) |
+| C-07 | Cart | Items cannot be removed from the cart | Major | TC-027 | [#3](https://github.com/jaewon-orbit/ecommerce-playwright-test-automation/issues/3) |
+| C-20 | Login | No account lockout after repeated wrong passwords | Major | TC-059 | [#4](https://github.com/jaewon-orbit/ecommerce-playwright-test-automation/issues/4) |
+| C-01 | Product list | Price sort options are reversed | Major | TC-009 | [#5](https://github.com/jaewon-orbit/ecommerce-playwright-test-automation/issues/5) |
+| C-03 | Product detail | Plus and minus buttons do not change the quantity | Major | TC-016 | [#6](https://github.com/jaewon-orbit/ecommerce-playwright-test-automation/issues/6) |
 | C-02 | Product list | Products above the default price range are listed | Minor | TC-012 | - |
 | C-10 | Product list | Parent category Hand Tools has no checkbox | Minor | TC-006 | - |
 | C-05 | Product detail | Error message after a successful add to cart | Minor | TC-020 | - |
@@ -119,7 +119,7 @@ The automated tests did not detect these. Each one differs from sprint5. The evi
 | C-15 | Payment | Extra payment method "Errror 304 - Missing Payment Gateway" | Session 02 (2/2) |
 | C-16 | Payment | The second Confirm does not place the order | Session 02 (1/1, run once to avoid duplicate orders) |
 | C-17 | Sign up | The labels Country and State are swapped | Session 03 (2/2) |
-| C-18 | Sign up | The duplicate email message reveals a password hint | Session 03 (2/2), response recorded by TC-060. Reported as [#7](https://github.com/jaewon-orbit/toolshop-qa-automation/issues/7) |
+| C-18 | Sign up | The duplicate email message reveals a password hint | Session 03 (2/2), response recorded by TC-060. Reported as [#7](https://github.com/jaewon-orbit/ecommerce-playwright-test-automation/issues/7) |
 | C-19 | Sign in | The user menu shows "User Data not found" after sign in | Session 03 (2/2) |
 | C-21 | Profile | The email field can be edited | Session 03 (2/2) |
 | C-22 | Profile | First and last name are swapped, city shows "City not found" | Session 03 (2/2) |
