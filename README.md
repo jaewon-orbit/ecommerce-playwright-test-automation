@@ -12,6 +12,7 @@
 | Defects found in the defective build | 11 by automation, 25 more by exploratory testing |
 | Bug reports | [7 GitHub issues](https://github.com/jaewon-orbit/ecommerce-playwright-test-automation/issues), 2 of them Critical |
 | CI | GitHub Actions matrix that starts both builds and runs all tests on every push |
+| Test reports | [sprint5](https://jaewon-orbit.github.io/ecommerce-playwright-test-automation/sprint5/) and [sprint5-with-bugs](https://jaewon-orbit.github.io/ecommerce-playwright-test-automation/sprint5-with-bugs/), published by CI on every push |
 
 All defects listed here were found in a build that the Toolshop authors made defective on purpose for testing practice. They are not defects of a production system.
 
@@ -49,6 +50,8 @@ flowchart LR
 sprint5 is the control. A test that fails on sprint5 is fixed before any result on the defective build is counted. A failure on the defective build is not a defect until the same steps fail by hand.
 
 ## Results
+
+The latest Playwright reports, with screenshots, videos and traces of every failure, are published on [GitHub Pages](https://jaewon-orbit.github.io/ecommerce-playwright-test-automation/).
 
 The reference build passes every automated test.
 

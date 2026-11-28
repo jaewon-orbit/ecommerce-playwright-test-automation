@@ -167,3 +167,88 @@ jobs:
         run: |
           echo "run A: ${{ steps.run_a.outcome }}, run B: ${{ steps.run_b.outcome }}"
           exit 1
+
+  publish:
+    name: publish reports
+    needs: test
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: report-*
+          path: artifacts
+
+      - name: Build the site
+        run: |
+          mkdir -p site
+          for s in sprint5 sprint5-with-bugs; do
+            if [ -d "artifacts/report-$s/playwright-report" ]; then
+              cp -r "artifacts/report-$s/playwright-report" "site/$s"
+            fi
+          done
+          node -e '
+            const fs = require("fs");
+            const env = process.env;
+            const builds = [
+              ["sprint5", "Reference build"],
+              ["sprint5-with-bugs", "Build with intentionally planted defects"],
+            ];
+            const rows = builds.map(([name, label]) => {
+              let stats = "no report";
+              const file = `artifacts/report-${name}/results.json`;
+              if (fs.existsSync(file)) {
+                const s = JSON.parse(fs.readFileSync(file, "utf8")).stats || {};
+                stats = `${s.expected} passed, ${s.unexpected} failed, ${s.flaky} flaky`;
+              }
+              const link = fs.existsSync(`site/${name}/index.html`) ? `<a href="${name}/">${name}</a>` : name;
+              return `<tr><td>${link}</td><td>${label}</td><td>${stats}</td></tr>`;
+            }).join("\n");
+            const run = `${env.GITHUB_SERVER_URL}/${env.GITHUB_REPOSITORY}/actions/runs/${env.GITHUB_RUN_ID}`;
+            const repo = `${env.GITHUB_SERVER_URL}/${env.GITHUB_REPOSITORY}`;
+            const html = `<!doctype html>
+          <html lang="en">
+          <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <title>Playwright reports</title>
+          <style>
+          body { font-family: system-ui, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 16px; color: #1f2328 }
+          table { border-collapse: collapse; width: 100% }
+          td, th { border: 1px solid #d0d7de; padding: 8px 10px; text-align: left }
+          th { background: #f6f8fa }
+          p.note { color: #59636e }
+          </style>
+          </head>
+          <body>
+          <h1>Playwright reports</h1>
+          <p>The same tests run against two builds of the Toolshop practice web shop.</p>
+          <table>
+          <tr><th>Report</th><th>Build</th><th>Result</th></tr>
+          ${rows}
+          </table>
+          <p class="note">Commit <a href="${repo}/commit/${env.GITHUB_SHA}">${env.GITHUB_SHA.slice(0, 7)}</a>, <a href="${run}">workflow run</a>, ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC.</p>
+          <p class="note">Failures on sprint5-with-bugs are expected. That build contains defects planted on purpose for testing practice. See the <a href="${repo}">repository</a> for how each failure was classified.</p>
+          </body>
+          </html>
+          `;
+            fs.writeFileSync("site/index.html", html);
+          '
+          ls -la site
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+      - id: deployment
+        uses: actions/deploy-pages@v5
