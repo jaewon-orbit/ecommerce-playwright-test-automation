@@ -7,3 +7,8 @@ export const CUSTOMER = {
   email: process.env.CUSTOMER_EMAIL ?? 'customer@practicesoftwaretesting.com',
   password: process.env.CUSTOMER_PASSWORD ?? 'welcome01',
 };
+
+export const ADMIN = {
+  email: process.env.ADMIN_EMAIL ?? 'admin@practicesoftwaretesting.com',
+  password: process.env.ADMIN_PASSWORD ?? 'welcome01',
+};
