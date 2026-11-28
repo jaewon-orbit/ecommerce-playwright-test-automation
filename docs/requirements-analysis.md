@@ -23,6 +23,7 @@ The images are tagged `latest`, so the image IDs above identify the exact build.
 | S3 | Walkthrough on 2026-11-23 | Automated browser walkthrough with Playwright (headless Chromium), about 25 minutes |
 | S4 | Re-check on 2026-11-26 | Playwright with headed Google Chrome and key-by-key typing. The password strength check was also verified manually |
 | S5 | API test run on 2026-11-28 | Playwright API tests in `tests/api` run against sprint5 (control run) |
+| S6 | UI test runs and checks on 2026-11-28 | Playwright UI tests in `tests/ui` run against sprint5, browser and API checks with Playwright, and the register page source in the Toolshop repository (`sprint5/UI`) |
 
 ## 3. Requirements
 
@@ -75,10 +76,10 @@ Text marked "(assumption)" is not confirmed.
 | REQ-CHK-01 | A logged-out user gets a login step during checkout | S1 v5 Checkout Sign In AC1, AC2 | Matches | A "Continue as Guest" tab also exists. See section 4 |
 | REQ-CHK-02 | A logged-in user sees "You are already signed in as [First Name] [Last Name]" | S1 Sign In AC5 | Differs. The text is "Hello Jane Doe, you are already logged in. You can proceed to checkout." | Wording difference only (assumption) |
 | REQ-CHK-03 | Address fields are required and Proceed stays disabled while one is empty | S1 v5 Billing Address AC1, AC2 | Matches, with one extra required field: House number | Country is a dropdown, while AC1 describes it like a text field with a 40 character limit. Field length limits are not checked yet |
-| REQ-CHK-04 | For a logged-in user the address is pre-filled from the account | S1 Billing Address AC4 | Partly. Street and city were filled. Country and postal code were empty although the profile has Country "Austria" | Postal code is also empty in the profile. Why country is empty is not investigated |
+| REQ-CHK-04 | For a logged-in user the address is pre-filled from the account | S1 Billing Address AC4 | Partly. Street and city were filled. Country and postal code were empty although the profile has Country "Austria" | Postal code is also empty in the profile. Why country is empty is not investigated. The API accepts a billing address only when city and state match the postcode lookup (`/postcode-lookup`) for the country and postal code. Austria, 1010 and Vienna was rejected with 422 because the city did not match (S6) |
 | REQ-PAY-01 | Five payment methods with their own fields | S1 v5 Payment AC1 to AC7 | Matches for all five | None |
 | REQ-PAY-02 | A past card expiry date shows "Expiration date must be in the future." | S1 Payment AC4 | Matches. Confirm is also disabled | None |
-| REQ-PAY-03 | Confirming places the order, shows the invoice number and clears the cart | S1 Payment AC9 | Differs in flow. The first Confirm click only validates the payment ("Payment was successful"). A second click on the same button places the order | Is the two-click flow intended? The confirmation email is not checked (no mail server) |
+| REQ-PAY-03 | Confirming places the order, shows the invoice number and clears the cart | S1 Payment AC9 | Differs in flow. The first Confirm click only validates the payment ("Payment was successful"). A second click on the same button places the order | Is the two-click flow intended? The confirmation email is not checked (no mail server). `POST /invoices` returned 201 on sprint5, while S2 lists 200 (S6) |
 | REQ-PAY-04 | Invoice numbers follow one format | Not in S1 | Differs. A new order got `INV-2026000005`, while seeded invoices look like `INV-20260000040` (one digit longer) | The format is not specified. Not a defect on its own (assumption) |
 
 ### 3.4 Account
@@ -86,7 +87,7 @@ Text marked "(assumption)" is not confirmed.
 | REQ ID | Requirement (in my words) | Source | Observed | Ambiguity / Assumption |
 |---|---|---|---|---|
 | REQ-REG-01 | Focusing the password field shows four requirements that update while typing | S1 v5 User Registration AC2, AC3 | Matches | None |
-| REQ-REG-02 | A strength indicator shows Weak to Excellent with a bar of 20% to 100% | S1 Registration AC4 | Matches when typed manually. `aA1!` shows Strong with the bar at about 60% (S4, manual) | Both Playwright runs read the bar as 0%. That was a reading problem in the automation, not app behavior. The cause is not known yet and is checked when this test is automated |
+| REQ-REG-02 | A strength indicator shows Weak to Excellent with a bar of 20% to 100% | S1 Registration AC4 | Differs in timing (S6). With automated typing the bar stayed at 0% until the field was left and one more character was typed. Then it showed 80%. The score in the page source counts `aA1!` as 4 of 5 rules, which is Very Strong (80%). The manual check showed Strong (60%) (S4), which fits a score one character behind (assumption) | Should the bar follow every keystroke? TC-039 is not automated because the result depends on how the text is entered. The bar element is `.strength-bar .fill` |
 | REQ-REG-03 | A registered email cannot be used again | S1 Registration AC5 | Matches (S5). The second registration returns HTTP 409 with "A customer with this email address already exists." | S1 does not name a status code. S2 documents 409. The first assumption was 422 (see section 5) |
 | REQ-LOGIN-01 | Valid credentials log in and redirect by role: `/account` for customers, `/admin/dashboard` for admins | S1 v5 User Login AC2 | Matches for both roles | None |
 | REQ-LOGIN-02 | Wrong credentials show "Invalid email or password" | S1 Login AC3 | Matches | None |
@@ -101,7 +102,7 @@ Text marked "(assumption)" is not confirmed.
 
 | REQ ID | Requirement (in my words) | Source | Observed | Ambiguity / Assumption |
 |---|---|---|---|---|
-| REQ-CON-01 | The message must have at least 50 characters | S1 v5 Contact Form AC3 | Matches. The error is "Message must be minimal 50 characters" | None |
+| REQ-CON-01 | The message must have at least 50 characters | S1 v5 Contact Form AC3 | Matches. The error is "Message must be minimal 50 characters" | After the error, setting the text by script and clicking Send sent no request. Leaving the field or typing a key first made it send (S6). A user always types, so this is not counted as a defect (assumption) |
 | REQ-CON-02 | Only empty `.txt` files can be attached | S1 Contact Form AC4 to AC6 | Partly. The field accepts `.txt` only. The two error messages are not checked yet | Only 0 KB files are allowed, which makes attachments useless in practice. The spec states it, so it is treated as intended |
 | REQ-ADM-01 | The admin dashboard shows total sales by year and recent invoices | S1 v5 Admin Dashboard AC1 | Matches | None |
 | REQ-ADM-02 | Admin menus for products, categories, brands, orders, users, messages and reports | S1 Admin AC2 to AC9 | Matches, with an extra Settings menu | See section 4 |
@@ -131,6 +132,7 @@ Tests use the observed behavior where the spec is silent, and say so in the test
 | 2026-11-26 | Walkthrough: the cart total jumped from 433.65 to 1,537.35 when the quantity went from 2 to 3 | The quantity actually went from 21 to 99. 99 x 14.15 + 136.50 = 1,537.35, so the total was correct | Recalculated from the screenshot, then checked with quantity 3 (42.45) |
 | 2026-11-26 | Walkthrough: the password strength bar stays at 0% | The bar works. `aA1!` shows Strong at about 60% | Re-run with key-by-key typing still read 0%. Manual typing showed the bar working |
 | 2026-11-28 | TC-060 expected HTTP 422 for a second registration with the same email (assumption) | The build returns 409, as the API documentation (S2) says. TC-060 now expects 409 | Control run of the API tests on sprint5 (S5) |
+| 2026-11-28 | REQ-REG-02: the 0% bar was a reading problem in the automation. TC-039 expected Strong at about 60% for `aA1!` | The bar is set when the input event reaches the password component and stayed at 0% with automated typing. The page score for `aA1!` is Very Strong (80%). TC-039 expected result was changed and the case is not automated | Browser checks and the register page source (S6) |
 
 ## 6. Open questions
 
