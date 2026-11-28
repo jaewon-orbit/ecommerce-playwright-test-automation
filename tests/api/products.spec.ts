@@ -29,8 +29,15 @@ test('TC-052 API product detail matches the list entry', async ({ request }) => 
   expect(detail.price).toBe(first.price);
 });
 
+// Product ids are ULIDs on sprint5 and numbers on sprint5-with-bugs, so the
+// unknown id uses the id format of the build under test.
 test('TC-053 API unknown product id returns 404', async ({ request }) => {
-  const res = await request.get(`${API_URL}/products/01JZZZZZZZZZZZZZZZZZZZZZZZ`);
+  const list = await (await request.get(`${API_URL}/products`)).json();
+  const sample = String(list.data[0].id);
+  const unknown = /^\d+$/.test(sample) ? '999999999' : '01JZZZZZZZZZZZZZZZZZZZZZZZ';
+  test.info().annotations.push({ type: 'unknown id', description: unknown });
+
+  const res = await request.get(`${API_URL}/products/${unknown}`);
   expect(res.status()).toBe(404);
 });
 

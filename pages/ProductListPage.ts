@@ -1,4 +1,5 @@
-import { Locator, Page, Response } from '@playwright/test';
+import { expect, Locator, Page, Response } from '@playwright/test';
+import { openRoute } from '../support/nav';
 
 export class ProductListPage {
   readonly names: Locator;
@@ -16,7 +17,7 @@ export class ProductListPage {
   }
 
   async goto() {
-    await this.page.goto('/');
+    await openRoute(this.page, '/');
     await this.names.first().waitFor();
   }
 
@@ -39,21 +40,28 @@ export class ProductListPage {
     return (await this.prices.allTextContents()).map(t => parseFloat(t.replace(/[^0-9.]/g, '')));
   }
 
+  // sprint5 has a data-test attribute on the next button. sprint5-with-bugs
+  // has none, so the pagination class is the fallback.
   async nextPage() {
     const list = this.waitForList();
-    await this.page.getByTestId('pagination-next').click();
+    await this.page.getByTestId('pagination-next').or(this.page.locator('li.pagination-next a')).first().click();
     await list;
   }
 
+  // A missing checkbox fails here with its test id instead of a test timeout.
   async checkCategory(id: string) {
+    const box = this.page.getByTestId(`category-${id}`);
+    await expect(box, `category-${id} checkbox`).toBeVisible();
     const list = this.waitForList();
-    await this.page.getByTestId(`category-${id}`).check();
+    await box.check();
     await list;
   }
 
   async checkBrand(id: string) {
+    const box = this.page.getByTestId(`brand-${id}`);
+    await expect(box, `brand-${id} checkbox`).toBeVisible();
     const list = this.waitForList();
-    await this.page.getByTestId(`brand-${id}`).check();
+    await box.check();
     await list;
   }
 

@@ -61,3 +61,22 @@ export function newUser() {
     },
   };
 }
+
+// sprint5 takes the address as an object. sprint5-with-bugs runs an older API
+// that takes address, city, state, country and postcode as separate text
+// fields and answers 422 to the object. The same user is then sent in that shape.
+export async function register(request: APIRequestContext, user: ReturnType<typeof newUser>) {
+  const res = await request.post(`${API_URL}/users/register`, { data: user });
+  if (res.status() !== 422 || !/address field must be a string/i.test(await res.text())) return res;
+  const { address, ...rest } = user;
+  return request.post(`${API_URL}/users/register`, {
+    data: {
+      ...rest,
+      address: `${address.street} ${address.house_number}`,
+      city: address.city,
+      state: address.state,
+      country: address.country,
+      postcode: address.postal_code,
+    },
+  });
+}

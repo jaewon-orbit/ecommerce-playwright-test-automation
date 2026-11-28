@@ -1,4 +1,5 @@
 import { expect, Locator, Page } from '@playwright/test';
+import { openRoute } from '../support/nav';
 
 export class CheckoutPage {
   readonly proceedAddress: Locator;
@@ -13,7 +14,7 @@ export class CheckoutPage {
 
   // Cart step to sign in step.
   async startCheckout() {
-    await this.page.goto('/checkout');
+    await openRoute(this.page, '/checkout');
     await this.page.getByTestId('proceed-1').click();
   }
 

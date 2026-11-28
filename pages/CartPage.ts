@@ -1,4 +1,5 @@
 import { Locator, Page } from '@playwright/test';
+import { openRoute } from '../support/nav';
 
 export class CartPage {
   readonly rows: Locator;
@@ -16,7 +17,7 @@ export class CartPage {
   }
 
   async goto() {
-    await this.page.goto('/checkout');
+    await openRoute(this.page, '/checkout');
   }
 
   row(productName: string): Locator {

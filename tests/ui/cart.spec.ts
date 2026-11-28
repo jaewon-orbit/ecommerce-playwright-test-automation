@@ -9,8 +9,7 @@ const PRODUCT = 'Combination Pliers';
 async function addToCart(page: Page, product: Product) {
   const detail = new ProductDetailPage(page);
   await detail.goto(product.id);
-  await detail.addToCart();
-  await expect(page.getByText('Product added to shopping cart.').first()).toBeVisible();
+  await detail.addToCartAndWait();
 }
 
 async function pliersAndRental(page: Page, request: APIRequestContext) {

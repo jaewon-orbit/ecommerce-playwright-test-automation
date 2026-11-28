@@ -18,8 +18,7 @@ async function addOneProduct(page: Page, request: APIRequestContext) {
   const product = await productByName(request, PRODUCT);
   const detail = new ProductDetailPage(page);
   await detail.goto(product.id);
-  await detail.addToCart();
-  await expect(page.getByText('Product added to shopping cart.').first()).toBeVisible();
+  await detail.addToCartAndWait();
 }
 
 async function toAddressStep(page: Page, request: APIRequestContext) {

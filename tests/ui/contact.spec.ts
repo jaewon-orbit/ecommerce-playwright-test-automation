@@ -1,4 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
+import { openRoute } from '../../support/nav';
 
 async function fillContact(page: Page, message: string) {
   await page.getByTestId('first-name').fill('Test');
@@ -9,7 +10,7 @@ async function fillContact(page: Page, message: string) {
 }
 
 test('TC-047 contact message length boundary at 49 and 50 characters', async ({ page }) => {
-  await page.goto('/contact');
+  await openRoute(page, '/contact');
 
   await fillContact(page, 'x'.repeat(49));
   await page.getByTestId('contact-submit').click();

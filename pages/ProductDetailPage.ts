@@ -1,4 +1,5 @@
-import { Locator, Page } from '@playwright/test';
+import { expect, Locator, Page } from '@playwright/test';
+import { openRoute } from '../support/nav';
 
 export class ProductDetailPage {
   readonly quantity: Locator;
@@ -20,7 +21,7 @@ export class ProductDetailPage {
   }
 
   async goto(productId: string) {
-    await this.page.goto(`/product/${productId}`);
+    await openRoute(this.page, `/product/${productId}`);
     await this.page.getByTestId('add-to-cart').waitFor();
   }
 
@@ -31,6 +32,16 @@ export class ProductDetailPage {
 
   async addToCart() {
     await this.page.getByTestId('add-to-cart').click();
+  }
+
+  // Adds the product and waits until the cart badge in the menu changes.
+  // Tests that only need a filled cart use this, so the confirmation message
+  // is checked in TC-020 alone and does not block the cart and checkout tests.
+  async addToCartAndWait() {
+    const before = (await this.cartQuantity.count()) ? (await this.cartQuantity.innerText()).trim() : '';
+    await this.addToCart();
+    await expect(this.cartQuantity).toBeVisible();
+    await expect(this.cartQuantity).not.toHaveText(before);
   }
 
   async addToFavorites() {

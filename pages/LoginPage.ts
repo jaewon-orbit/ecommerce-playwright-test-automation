@@ -1,10 +1,11 @@
 import { Page } from '@playwright/test';
+import { openRoute } from '../support/nav';
 
 export class LoginPage {
   constructor(private readonly page: Page) {}
 
   async goto() {
-    await this.page.goto('/auth/login');
+    await openRoute(this.page, '/auth/login');
   }
 
   async login(email: string, password: string) {
