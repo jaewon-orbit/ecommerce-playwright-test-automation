@@ -40,7 +40,9 @@ These differ from sprint5, but they look like a different UI version rather than
 | Billing address pre-fill | Street and city filled, country and postal code empty | Address, city and country filled, state empty |
 | Payment fields | Different fields for each of the five methods | Account name and account number for every method. Credit Card has no expiry date field |
 
-Effect on the test suite: TC-031 (guest tab), TC-032 (house number field), TC-034 (past expiry date) and TC-036 (fields per payment method) cannot pass on sprint5-with-bugs because the elements do not exist. In the comparison these are classified as "not applicable on this build", not as detected defects.
+Effect on the test suite: TC-031 (guest tab), TC-033 (house number field), TC-035 (fields per payment method) and TC-036 (past expiry date) cannot pass on sprint5-with-bugs because the elements do not exist. In the comparison these are classified as "not applicable on this build", not as detected defects.
+
+Corrected on 2026-11-28: the test case IDs in this paragraph were updated to match test-cases.csv.
 
 ## 4. Same as sprint5
 
