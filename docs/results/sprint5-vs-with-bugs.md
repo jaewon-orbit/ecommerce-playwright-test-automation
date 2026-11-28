@@ -143,3 +143,25 @@ The automated tests did not detect these. Each one differs from sprint5. The evi
 - TC-047 depends on a list choice that this build does not take from automated input. The same steps by hand work.
 - On this build, `GET /products/01JZZZZZZZZZZZZZZZZZZZZZZZ` returns product 1. The id seems to be read as the number 1 (assumption). This is noted as an observation and not counted.
 - Severity is proposed by the tester and was not confirmed with the Toolshop authors.
+
+## 7. Runs in CI
+
+The same tests run on GitHub Actions on every push ([workflow](../../.github/workflows/e2e.yml)). Each build runs in its own job on an Ubuntu (amd64) runner. The job starts the build with `scripts/switch-sprint.sh`, records the image IDs in the job summary and runs the tests in the same two parts as locally.
+
+The web (nginx) and cron images are published for arm64 only. The runner sets up QEMU so that it can start them.
+
+The test code (`tests`, `pages`, `support` and the Playwright configuration) has not changed since `8f37b12`. Later commits changed only the workflow, the documents and the package name.
+
+| Run | Commit | sprint5 | sprint5-with-bugs | Failed tests compared with the local run |
+|---|---|---|---|---|
+| [46165448897](https://github.com/jaewon-orbit/ecommerce-playwright-test-automation/actions/runs/46165448897) | `3479837` | 40 passed | 20 passed, 20 failed | Same 20 tests |
+| [46166963837](https://github.com/jaewon-orbit/ecommerce-playwright-test-automation/actions/runs/46166963837) | `4842ae4` | 40 passed | 20 passed, 20 failed | Counts only |
+| [46169121167](https://github.com/jaewon-orbit/ecommerce-playwright-test-automation/actions/runs/46169121167) | `8755022` | 40 passed | 20 passed, 20 failed | Same 20 tests |
+| [46170819511](https://github.com/jaewon-orbit/ecommerce-playwright-test-automation/actions/runs/46170819511) | `5f80543` | 40 passed | 20 passed, 20 failed | Counts only |
+| [46171831215](https://github.com/jaewon-orbit/ecommerce-playwright-test-automation/actions/runs/46171831215) | `76aabda` | 40 passed | 20 passed, 20 failed | Same 20 tests, checked by CI |
+
+No test was flaky in these runs. CI retries a failed test once, and every failure on sprint5-with-bugs failed on the retry as well.
+
+Since `76aabda`, each job compares its failures with a list: none for sprint5 and the 20 tests in [ci/expected-failures-sprint5-with-bugs.txt](../../ci/expected-failures-sprint5-with-bugs.txt) for sprint5-with-bugs. A job fails only when a test fails that is not on the list, or when a listed test stops failing.
+
+The HTML reports of the latest run, with screenshots, videos and traces of every failure, are published on [GitHub Pages](https://jaewon-orbit.github.io/ecommerce-playwright-test-automation/).

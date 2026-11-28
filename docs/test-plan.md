@@ -120,3 +120,15 @@ Rules for results:
 - Comparison of results between the two builds
 - Defect reports as GitHub Issues
 - HTML test reports for both builds
+
+## 10. Deviations from the plan
+
+The sections above are the plan as written before testing. This section records where the execution differed.
+
+| Item | Plan | What happened |
+|---|---|---|
+| Exploratory session length (section 4) | Time-boxed sessions of 60 to 90 minutes | The three sessions took 8, 10 and 19 minutes. They were automated browser walkthroughs with Playwright, each item run twice, and their findings were checked again by hand later. The session notes state this |
+| Test design (section 4) | Decision tables for quantities, prices, discounts and form rules | Combinations such as rental and non-rental items or category and brand filters are covered by individual test cases. No separate decision table was written |
+| Failure classes (section 6) | Defect, test problem or environment problem | Defect, not applicable, data difference or test problem. The defective build has an older UI and different seed data, so two more classes were needed. Environment problems were fixed before the final runs |
+| Issues for confirmed defects (section 6) | Every confirmed defect has an issue | Issues were filed for the six automated defects with the highest severity and for one defect found by exploratory testing. All other defects are listed with their evidence in [the comparison](results/sprint5-vs-with-bugs.md) |
+| Image platforms (section 7) | UI and API images are amd64 only. CI runs on amd64 | The web (nginx) and cron images are published for arm64 only, so the API did not answer on the amd64 runner. CI now sets up QEMU before it starts the build |
