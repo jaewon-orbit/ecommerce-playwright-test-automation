@@ -22,6 +22,7 @@ The images are tagged `latest`, so the image IDs above identify the exact build.
 | S2 | API documentation (OpenAPI, "Toolshop API" 5.0.0) served at `localhost:8091` | 88 operations |
 | S3 | Walkthrough on 2026-11-23 | Automated browser walkthrough with Playwright (headless Chromium), about 25 minutes |
 | S4 | Re-check on 2026-11-26 | Playwright with headed Google Chrome and key-by-key typing. The password strength check was also verified manually |
+| S5 | API test run on 2026-11-28 | Playwright API tests in `tests/api` run against sprint5 (control run) |
 
 ## 3. Requirements
 
@@ -86,10 +87,10 @@ Text marked "(assumption)" is not confirmed.
 |---|---|---|---|---|
 | REQ-REG-01 | Focusing the password field shows four requirements that update while typing | S1 v5 User Registration AC2, AC3 | Matches | None |
 | REQ-REG-02 | A strength indicator shows Weak to Excellent with a bar of 20% to 100% | S1 Registration AC4 | Matches when typed manually. `aA1!` shows Strong with the bar at about 60% (S4, manual) | Both Playwright runs read the bar as 0%. That was a reading problem in the automation, not app behavior. The cause is not known yet and is checked when this test is automated |
-| REQ-REG-03 | A registered email cannot be used again | S1 Registration AC5 | Not checked | Registration was not submitted during the walkthrough |
+| REQ-REG-03 | A registered email cannot be used again | S1 Registration AC5 | Matches (S5). The second registration returns HTTP 409 with "A customer with this email address already exists." | S1 does not name a status code. S2 documents 409. The first assumption was 422 (see section 5) |
 | REQ-LOGIN-01 | Valid credentials log in and redirect by role: `/account` for customers, `/admin/dashboard` for admins | S1 v5 User Login AC2 | Matches for both roles | None |
 | REQ-LOGIN-02 | Wrong credentials show "Invalid email or password" | S1 Login AC3 | Matches | None |
-| REQ-LOGIN-03 | Three wrong attempts in a row lock a customer account (HTTP 423). Admins are never locked | S1 Login AC4, AC5 | Not checked | Avoided on the shared seed accounts. Needs a fresh account. What resets the counter (a successful login, time) is not specified |
+| REQ-LOGIN-03 | Three wrong attempts in a row lock a customer account (HTTP 423). Admins are never locked | S1 Login AC4, AC5 | Matches for customers (S5). On a new account the three wrong attempts return 401 and the next login with the correct password returns 423. Admin lockout (AC5) is not checked | What resets the counter (a successful login, time) is not specified |
 | REQ-LOGIN-04 | The login page shows "Sign in with Google" | S1 Login AC1, AC10 | Differs. No element with "Google" is on the page | A local build without Google configuration may hide the button (assumption). Not counted as a defect |
 | REQ-LOGIN-05 | TOTP is required after the password when enabled | S1 Login AC7 to AC9, Two-Factor AC1 to AC6 | Not checked | Seed accounts are blocked from TOTP setup by design (AC6) |
 | REQ-PROF-01 | The profile email is read-only | S1 v5 Customer Profile AC3 | Matches | None |
@@ -129,6 +130,7 @@ Tests use the observed behavior where the spec is silent, and say so in the test
 |---|---|---|---|
 | 2026-11-26 | Walkthrough: the cart total jumped from 433.65 to 1,537.35 when the quantity went from 2 to 3 | The quantity actually went from 21 to 99. 99 x 14.15 + 136.50 = 1,537.35, so the total was correct | Recalculated from the screenshot, then checked with quantity 3 (42.45) |
 | 2026-11-26 | Walkthrough: the password strength bar stays at 0% | The bar works. `aA1!` shows Strong at about 60% | Re-run with key-by-key typing still read 0%. Manual typing showed the bar working |
+| 2026-11-28 | TC-060 expected HTTP 422 for a second registration with the same email (assumption) | The build returns 409, as the API documentation (S2) says. TC-060 now expects 409 | Control run of the API tests on sprint5 (S5) |
 
 ## 6. Open questions
 
