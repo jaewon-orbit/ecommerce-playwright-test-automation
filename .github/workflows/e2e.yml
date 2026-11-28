@@ -16,7 +16,7 @@ jobs:
   test:
     name: test (${{ matrix.sprint }})
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -49,8 +49,25 @@ jobs:
           git -C toolshop checkout -q FETCH_HEAD
           test "$(git -C toolshop rev-parse HEAD)" = "$TOOLSHOP_SHA" || { echo "STOP: wrong Toolshop commit"; exit 1; }
 
-      - name: Start ${{ matrix.sprint }} and seed the database
+      # The web (nginx) and cron images are published for linux/arm64 only,
+      # while the runner is linux/amd64. QEMU lets the runner start them.
+      - uses: docker/setup-qemu-action@v4
+        with:
+          platforms: arm64
+
+      - id: start
+        name: Start ${{ matrix.sprint }} and seed the database
         run: bash scripts/switch-sprint.sh "$SPRINT"
+
+      - name: Show container state and logs
+        if: ${{ failure() && steps.start.outcome == 'failure' }}
+        working-directory: toolshop
+        run: |
+          docker compose -f docker-compose.prod.yml ps -a
+          for s in web laravel-api angular-ui cron mariadb; do
+            echo "----- $s -----"
+            docker compose -f docker-compose.prod.yml logs --tail 40 "$s"
+          done
 
       - name: Record image IDs
         run: |
@@ -59,17 +76,19 @@ jobs:
             echo ""
             echo "Toolshop commit: \`${TOOLSHOP_SHA}\`"
             echo ""
-            echo "| Container | Image | Image ID | Same as the local record |"
-            echo "|---|---|---|---|"
+            echo "| Container | Image | Platform | Image ID | Same as the local record |"
+            echo "|---|---|---|---|---|"
             for c in $(docker ps --format '{{.Names}}' | grep '^toolshop-' | sort); do
               image=$(docker inspect --format '{{.Config.Image}}' "$c")
-              id=$(docker inspect --format '{{.Image}}' "$c" | sed 's/^sha256://' | cut -c1-12)
+              full=$(docker inspect --format '{{.Image}}' "$c")
+              id=$(echo "$full" | sed 's/^sha256://' | cut -c1-12)
+              platform=$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$full")
               same="-"
               case "$c" in
                 *angular-ui*) [ "$id" = "${{ matrix.ui_id }}" ] && same=yes || same=NO ;;
                 *laravel-api*) [ "$id" = "${{ matrix.api_id }}" ] && same=yes || same=NO ;;
               esac
-              echo "| $c | $image | \`$id\` | $same |"
+              echo "| $c | $image | $platform | \`$id\` | $same |"
             done
             echo ""
           } >> "$GITHUB_STEP_SUMMARY"
