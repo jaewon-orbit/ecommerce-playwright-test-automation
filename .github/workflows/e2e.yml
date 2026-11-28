@@ -1,0 +1,150 @@
+name: e2e
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test (${{ matrix.sprint }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - sprint: sprint5
+            ui_id: 4d3afe2e32b4
+            api_id: c7f7370d9184
+          - sprint: sprint5-with-bugs
+            ui_id: 1b44a10e9e0e
+            api_id: 4a4232405d53
+    # The bug build is expected to fail. Its result is reported but does not fail the workflow.
+    continue-on-error: ${{ matrix.sprint == 'sprint5-with-bugs' }}
+    env:
+      SPRINT: ${{ matrix.sprint }}
+      TOOLSHOP_SHA: ae7caecb811dd8952c09d997e69be7cb946ecd44
+      TOOLSHOP_DIR: ${{ github.workspace }}/toolshop
+      BASE_URL: http://localhost:4200
+      API_URL: http://localhost:8091
+      UI_URL: http://localhost:4200
+      # Tests that enter a wrong password for the seeded customer run separately.
+      SEED_PASSWORD_TESTS: "TC-058|TC-042"
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Get Toolshop at the pinned commit
+        run: |
+          git init -q toolshop
+          git -C toolshop remote add origin https://github.com/testsmith-io/practice-software-testing.git
+          git -C toolshop fetch -q --depth 1 origin "$TOOLSHOP_SHA"
+          git -C toolshop checkout -q FETCH_HEAD
+          test "$(git -C toolshop rev-parse HEAD)" = "$TOOLSHOP_SHA" || { echo "STOP: wrong Toolshop commit"; exit 1; }
+
+      - name: Start ${{ matrix.sprint }} and seed the database
+        run: bash scripts/switch-sprint.sh "$SPRINT"
+
+      - name: Record image IDs
+        run: |
+          {
+            echo "### ${SPRINT}"
+            echo ""
+            echo "Toolshop commit: \`${TOOLSHOP_SHA}\`"
+            echo ""
+            echo "| Container | Image | Image ID | Same as the local record |"
+            echo "|---|---|---|---|"
+            for c in $(docker ps --format '{{.Names}}' | grep '^toolshop-' | sort); do
+              image=$(docker inspect --format '{{.Config.Image}}' "$c")
+              id=$(docker inspect --format '{{.Image}}' "$c" | sed 's/^sha256://' | cut -c1-12)
+              same="-"
+              case "$c" in
+                *angular-ui*) [ "$id" = "${{ matrix.ui_id }}" ] && same=yes || same=NO ;;
+                *laravel-api*) [ "$id" = "${{ matrix.api_id }}" ] && same=yes || same=NO ;;
+              esac
+              echo "| $c | $image | \`$id\` | $same |"
+            done
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+
+      - run: npm ci
+
+      - id: browsers
+        run: npx playwright install --with-deps chromium
+
+      - id: run_a
+        name: Run tests (all except the seeded password tests)
+        env:
+          PLAYWRIGHT_BLOB_OUTPUT_DIR: blob-a
+        run: npx playwright test --grep-invert "$SEED_PASSWORD_TESTS" --reporter=blob,list
+
+      - id: run_b
+        name: Run the seeded password tests
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        env:
+          PLAYWRIGHT_BLOB_OUTPUT_DIR: blob-b
+        run: npx playwright test --grep "$SEED_PASSWORD_TESTS" --reporter=blob,list
+
+      - name: Merge the reports
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: results.json
+        run: |
+          mkdir -p all-blobs
+          for d in blob-a blob-b; do
+            f=$(ls "$d"/*.zip 2>/dev/null | head -1)
+            [ -n "$f" ] && cp "$f" "all-blobs/$d.zip"
+          done
+          ls -l all-blobs
+          npx playwright merge-reports --reporter=html,json all-blobs
+
+      - name: Write the result summary
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const data = JSON.parse(fs.readFileSync("results.json", "utf8"));
+            const s = data.stats || {};
+            const rows = [];
+            const walk = (suite) => {
+              for (const spec of suite.specs || []) for (const t of spec.tests || []) {
+                if (t.status !== "expected") rows.push(`| ${spec.title} | ${t.projectName} | ${t.status} |`);
+              }
+              for (const c of suite.suites || []) walk(c);
+            };
+            (data.suites || []).forEach(walk);
+            const out = [
+              `Passed: ${s.expected}, failed: ${s.unexpected}, flaky: ${s.flaky}, skipped: ${s.skipped}`,
+              "",
+              ...(rows.length ? ["| Test | Project | Result |", "|---|---|---|", ...rows.sort()] : ["All tests passed."]),
+              "",
+            ];
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, out.join("\n") + "\n");
+          '
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        with:
+          name: report-${{ matrix.sprint }}
+          path: |
+            playwright-report/
+            results.json
+          retention-days: 30
+
+      - name: Fail the job when a test run failed
+        if: ${{ !cancelled() && (steps.run_a.outcome == 'failure' || steps.run_b.outcome == 'failure') }}
+        run: |
+          echo "run A: ${{ steps.run_a.outcome }}, run B: ${{ steps.run_b.outcome }}"
+          exit 1
