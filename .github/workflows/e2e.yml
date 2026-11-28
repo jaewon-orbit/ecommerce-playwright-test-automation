@@ -24,11 +24,13 @@ jobs:
           - sprint: sprint5
             ui_id: 4d3afe2e32b4
             api_id: c7f7370d9184
+            expected: ci/expected-failures-sprint5.txt
           - sprint: sprint5-with-bugs
             ui_id: 1b44a10e9e0e
             api_id: 4a4232405d53
-    # The bug build is expected to fail. Its result is reported but does not fail the workflow.
-    continue-on-error: ${{ matrix.sprint == 'sprint5-with-bugs' }}
+            expected: ci/expected-failures-sprint5-with-bugs.txt
+    # Each build has a list of expected failures (empty for sprint5). The job
+    # passes only when the failed tests match that list exactly.
     env:
       SPRINT: ${{ matrix.sprint }}
       TOOLSHOP_SHA: ae7caecb811dd8952c09d997e69be7cb946ecd44
@@ -105,12 +107,14 @@ jobs:
 
       - id: run_a
         name: Run tests (all except the seeded password tests)
+        continue-on-error: true
         env:
           PLAYWRIGHT_BLOB_OUTPUT_DIR: blob-a
         run: npx playwright test --grep-invert "$SEED_PASSWORD_TESTS" --reporter=blob,list
 
       - id: run_b
         name: Run the seeded password tests
+        continue-on-error: true
         if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
         env:
           PLAYWRIGHT_BLOB_OUTPUT_DIR: blob-b
@@ -162,11 +166,9 @@ jobs:
             results.json
           retention-days: 30
 
-      - name: Fail the job when a test run failed
-        if: ${{ !cancelled() && (steps.run_a.outcome == 'failure' || steps.run_b.outcome == 'failure') }}
-        run: |
-          echo "run A: ${{ steps.run_a.outcome }}, run B: ${{ steps.run_b.outcome }}"
-          exit 1
+      - name: Compare the failures with the expected list
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        run: node scripts/check-expected-failures.mjs results.json "${{ matrix.expected }}"
 
   publish:
     name: publish reports

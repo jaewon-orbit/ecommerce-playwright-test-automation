@@ -1,0 +1,23 @@
+# Tests expected to fail on sprint5-with-bugs, one test case ID per line.
+# The CI job for this build passes only when the failed tests are exactly these.
+# Verdicts and evidence: docs/results/sprint5-vs-with-bugs.md
+TC-001 defect C-30
+TC-006 defect C-10
+TC-008 data difference
+TC-009 defect C-01
+TC-012 defect C-02
+TC-016 defect C-03
+TC-020 defect C-05
+TC-025 defect C-11
+TC-027 defect C-07
+TC-028 defect C-12
+TC-029 defect C-12
+TC-031 not applicable
+TC-033 not applicable
+TC-036 not applicable
+TC-037 not applicable
+TC-047 test problem
+TC-055 data difference
+TC-059 defect C-20
+TC-061 defect C-31
+TC-062 not applicable

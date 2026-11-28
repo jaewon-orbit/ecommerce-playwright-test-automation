@@ -1,0 +1,2 @@
+# Tests expected to fail on sprint5, the reference build: none.
+# Every automated test has to pass on this build.
