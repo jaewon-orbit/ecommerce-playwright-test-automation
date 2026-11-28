@@ -23,9 +23,9 @@ These are candidates, not confirmed defects. They are confirmed or rejected in S
 | ID | Area | Observed on sprint5-with-bugs | sprint5 | Reproduced |
 |---|---|---|---|---|
 | C-17 | Sign up | The labels "Country" and "State" are swapped. The field under "Country" is the state text field and the field under "State" is the country list | Each label matches its field (from the sprint5 tour) | 2/2 |
-| C-18 | Sign up | Signing up with an email that is already registered returns HTTP 409 and shows "User already registered - Your password hint is: Name of your cat!" | HTTP 422 with an email error (TC-060, assumption in the test cases) | 2/2 |
+| C-18 | Sign up | Signing up with an email that is already registered returns HTTP 409 and shows "User already registered - Your password hint is: Name of your cat!" | HTTP 409 with "A customer with this email address already exists." (TC-060, confirmed on sprint5 on 2026-11-28). The status code is the same on both builds. The candidate is the password hint in the message | 2/2 |
 | C-19 | Sign in | After a customer signs in, the user menu shows "User Data not found" instead of the name. The network shows `GET /users/me` 200 and then 401 | The menu shows the user name (seed name Jane Doe) | 2/2 |
-| C-20 | Sign in | On a new account, one wrong password makes the next correct password fail with 401 "Invalid email or password". After three wrong passwords there is no HTTP 423 and no lock message | The correct password works until three failures in a row (REQ-LOGIN-03). After three failures, HTTP 423 (TC-059, assumption) | 2/2 |
+| C-20 | Sign in | On a new account, one wrong password makes the next correct password fail with 401 "Invalid email or password". After three wrong passwords there is no HTTP 423 and no lock message | The correct password works until three failures in a row (REQ-LOGIN-03). After three failures, HTTP 423 (TC-059, confirmed on sprint5 on 2026-11-28) | 2/2 |
 | C-21 | Profile | The email field can be edited (not read only, not disabled). Nothing was saved | The email field cannot be edited (TC-044) | 2/2 |
 | C-22 | Profile | First name shows "Doe", last name shows "Jane", city shows "City not found" | First name Jane, last name Doe (seed data) | 2/2 |
 | C-23 | Favorites | Adding a product returns HTTP 201 and the product appears in My favorites, but the message is "Oeps, something went wrong." | No error message on success | 2/2 |
@@ -35,6 +35,8 @@ These are candidates, not confirmed defects. They are confirmed or rejected in S
 | C-27 | Contact | A .txt attachment with content is accepted and attached (HTTP 200) | "File should be empty." (TC-048) | 2/2 |
 | C-28 | Contact | The hint says txt, pdf and jpg files under 500KB are allowed, but a .pdf is rejected with "The file extension is incorrect, we only accept txt files." The message itself is saved before the attachment is rejected | Only an empty .txt is accepted (REQ-CON-02). A .pdf shows "File should have a txt extension." (TC-048) | 2/2 |
 | C-29 | Navigation | The Home link points to the contact page. The Categories menu has the items "UNDEFINED" and "Chainsaws" | Home opens the product list | Seen during the session, not repeated on purpose |
+
+Corrected on 2026-11-28: the sprint5 column of C-18 and C-20 was updated after the API control run on sprint5. C-18 first expected HTTP 422, but sprint5 also returns 409, so only the password hint in the message remains a candidate.
 
 ## 3. Differences that may come from an older UI version
 
